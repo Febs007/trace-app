@@ -1,0 +1,1473 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Laravel Trace App API",
+        "description": "Minimal API description for l5-swagger generation",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8000/",
+            "description": "API Server"
+        }
+    ],
+    "paths": {
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Authenticate user and return JWT token",
+                "description": "Handle API login request.\n\nExpected input: emailOrUsername, password\nReturns JSON with user info and a JWT token.",
+                "operationId": "e3ce052cc00fd9dd647e77abd7807e14",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "emailOrUsername": {
+                                        "type": "string",
+                                        "example": "diskominfo"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "password"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "emailOrUsername": "diskominfo",
+                                "password": "password"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful authentication",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "access_token": {
+                                            "type": "string"
+                                        },
+                                        "token_type": {
+                                            "type": "string",
+                                            "example": "bearer"
+                                        },
+                                        "expires_in": {
+                                            "type": "integer",
+                                            "example": 3600
+                                        },
+                                        "user": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error or incorrect credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Account inactive"
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                }
+            }
+        },
+        "/api/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Invalidate current JWT (logout)",
+                "description": "Invalidate current JWT (logout).",
+                "operationId": "439071275387da81cd8fd2eddad85cee",
+                "responses": {
+                    "200": {
+                        "description": "Successful logout",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "access_token": {
+                                            "type": "string",
+                                            "example": null
+                                        },
+                                        "token_type": {
+                                            "type": "string",
+                                            "example": null
+                                        },
+                                        "expires_in": {
+                                            "type": "integer",
+                                            "example": 0
+                                        },
+                                        "user": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/refresh": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Refresh JWT token",
+                "description": "Refresh JWT token.",
+                "operationId": "bdfc04a4be22f83c600534cbdfb1607f",
+                "responses": {
+                    "200": {
+                        "description": "Token refreshed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "access_token": {
+                                            "type": "string"
+                                        },
+                                        "token_type": {
+                                            "type": "string",
+                                            "example": "bearer"
+                                        },
+                                        "expires_in": {
+                                            "type": "integer",
+                                            "example": 3600
+                                        },
+                                        "user": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/change-managements": {
+            "get": {
+                "tags": [
+                    "ChangeManagements"
+                ],
+                "summary": "Get list of RFCs",
+                "description": "List RFCs with optional search and status filter",
+                "operationId": "8eaf6748239a3cbe10a944de5e135f9f",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "default": 15,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil daftar RFC",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/change-managements/{id}": {
+            "get": {
+                "tags": [
+                    "ChangeManagements"
+                ],
+                "summary": "Get RFC by id",
+                "description": "Get RFC by id",
+                "operationId": "e53c0f85ffdaaa515d9780338f5986ff",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil data RFC",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Tidak ditemukan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/change-managements/{id}/proses": {
+            "post": {
+                "tags": [
+                    "ChangeManagements"
+                ],
+                "summary": "Proses RFC: hitung exposure, skor risiko, dan tentukan jenis perubahan",
+                "description": "Endpoint ini menjalankan analisis risiko otomatis berdasarkan aset terdampak dan menentukan 'jenis_perubahan' (Standard/Minor/Major/Emergency). Untuk perubahan Standard sistem akan otomatis memverifikasi RFC dan mencoba penjadwalan otomatis. Untuk jenis lain RFC akan dipindahkan ke status 'in_review'.",
+                "operationId": "73ba8b12b9e86f9191895d7c96d10ec1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Perhitungan berhasil dan status RFC diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "RFC tidak dapat diproses (mis. bukan status SUBMITTED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Kesalahan server"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/change-managements/{id}/approve": {
+            "post": {
+                "tags": [
+                    "ChangeManagements"
+                ],
+                "summary": "Proses Approval Berjenjang (Admin OPD -> Diskominfo)",
+                "description": "Endpoint untuk memproses approval berjenjang. Perilaku tergantung pada 'jenis_perubahan' dan peran pemanggil (Admin OPD atau Diskominfo):\\n\n     * - Standard: sistem otomatis memverifikasi (tidak ada input yang diperlukan).\\n\n     * - Minor: Admin OPD dapat mengisi rollback (opsional) saat menyetujui; Diskominfo melakukan approval final tanpa input tambahan.\\n\n     * - Major: Admin OPD wajib mengirimkan 'rollback_plan' (string) dan 'rencana_implementasi' (string) saat menyetujui; Diskominfo pada approval final dapat mengirimkan mitigasi (jika perlu) dengan fields: 'perlu_mitigasi'='Ya', 'mitigasi_deskripsi', 'penanggung_jawab', 'mitigasi_durasi_estimasi', dan optional file 'mitigasi_lampiran'.\\n\n     * - Emergency: Admin OPD wajib mengirimkan 'rollback_plan' dan 'rencana_implementasi'; Diskominfo dapat melakukan approval final segera.",
+                "operationId": "bbabd0d680b1c401eb88cd1d448835d9",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "rollback_plan": {
+                                        "description": "Ringkasan rencana rollback (wajib untuk Major/Emergency saat Admin OPD menyetujui)",
+                                        "type": "string"
+                                    },
+                                    "rencana_implementasi": {
+                                        "description": "Rencana implementasi (wajib untuk Major/Emergency saat Admin OPD menyetujui)",
+                                        "type": "string"
+                                    },
+                                    "titik_pemulihan": {
+                                        "type": "string"
+                                    },
+                                    "durasi_estimasi": {
+                                        "type": "string"
+                                    },
+                                    "pic_pelaksana": {
+                                        "description": "Nama PIC Rollback (opsional)",
+                                        "type": "string"
+                                    },
+                                    "perlu_mitigasi": {
+                                        "description": "Untuk Diskominfo: tandai jika perlu mitigasi tambahan",
+                                        "type": "string",
+                                        "enum": [
+                                            "Ya",
+                                            "Tidak"
+                                        ]
+                                    },
+                                    "mitigasi_deskripsi": {
+                                        "type": "string"
+                                    },
+                                    "penanggung_jawab": {
+                                        "type": "string"
+                                    },
+                                    "mitigasi_durasi_estimasi": {
+                                        "type": "string"
+                                    },
+                                    "mitigasi_lampiran": {
+                                        "description": "File lampiran (multipart/form-data saat upload melalui FE)",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Approval diproses, RFC diupdate",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi gagal atau kondisi tidak sesuai"
+                    },
+                    "403": {
+                        "description": "Peran tidak berwenang untuk aksi ini"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/change-managements/{id}/reject": {
+            "post": {
+                "tags": [
+                    "ChangeManagements"
+                ],
+                "summary": "Tolak RFC",
+                "description": "Endpoint untuk menolak RFC. Hanya dapat dilakukan jika status RFC adalah 'submitted' atau 'in_review'. Permintaan harus menyertakan 'alasan_penolakan'.",
+                "operationId": "9e93329be05d6ef6a37464754992694d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "alasan_penolakan": {
+                                        "description": "Alasan penolakan yang akan disimpan pada RFC",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "RFC berhasil ditolak"
+                    },
+                    "422": {
+                        "description": "Validasi gagal atau status tidak sesuai"
+                    },
+                    "403": {
+                        "description": "Tidak berwenang"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/change-managements/{id}/jadwalkan": {
+            "post": {
+                "tags": [
+                    "ChangeManagements"
+                ],
+                "summary": "Jadwalkan implementasi RFC",
+                "description": "Endpoint untuk membuat jadwal implementasi RFC dan menambahkan event ke kalender. Catatan: hanya role Diskominfo yang dapat melakukan penjadwalan melalui API. Untuk RFC Emergency, server akan otomatis menjadwalkan mulai sekarang sampai akhir hari (tidak perlu mengirim tanggal). Untuk non-Emergency, kirim 'jadwal_mulai' dan 'jadwal_selesai' dalam format date-time.",
+                "operationId": "811d679676c402b7dfb3c88ee6391fc0",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "jadwal_mulai": {
+                                        "description": "Waktu mulai (hanya untuk non-Emergency)",
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "jadwal_selesai": {
+                                        "description": "Waktu selesai (hanya untuk non-Emergency)",
+                                        "type": "string",
+                                        "format": "date-time"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Jadwal berhasil disimpan dan event kalender dibuat"
+                    },
+                    "422": {
+                        "description": "Validasi gagal atau bentrok tanggal"
+                    },
+                    "403": {
+                        "description": "Tidak berwenang"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/change-managements/{id}/implemented": {
+            "post": {
+                "tags": [
+                    "ChangeManagements"
+                ],
+                "summary": "Mark RFC as implemented (set waktu_mulai_pelaksanaan)",
+                "description": "Mark RFC as implemented (set start time)",
+                "operationId": "ba72f8b8b40beb02845e8a037b8c403b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "RFC marked as implemented",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi gagal",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/change-managements/{id}/completed": {
+            "post": {
+                "tags": [
+                    "ChangeManagements"
+                ],
+                "summary": "Mark RFC as completed (set waktu_selesai_pelaksanaan)",
+                "description": "Mark RFC as completed (set end time)",
+                "operationId": "52c220bde820b5c0dae5efc4a500aa34",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "RFC marked as completed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi gagal",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/change-managements/{id}/failed": {
+            "post": {
+                "tags": [
+                    "ChangeManagements"
+                ],
+                "summary": "Mark RFC as failed (set waktu_selesai_pelaksanaan)",
+                "description": "Mark RFC as failed (set end time and optional reason)",
+                "operationId": "90ddf84a777cbae6c29922e5d0c2b618",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "alasan_kegagalan": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "RFC marked as failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi gagal",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/change-managements/{id}/post-implementation-review": {
+            "post": {
+                "tags": [
+                    "ChangeManagements"
+                ],
+                "summary": "Simpan Post-Implementation Review untuk RFC (Diskominfo) hanya RFC Emergency",
+                "description": "Diskominfo mengisi ringkasan hasil implementasi, status, catatan, dan rekomendasi. Endpoint ini membuat record PIR dan menutup RFC.",
+                "operationId": "7372b7d6bd70d13ef13ab5d4b9b3f5de",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "deskripsi_perubahan": {
+                                        "type": "string"
+                                    },
+                                    "waktu_implementasi": {
+                                        "type": "string"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Berhasil",
+                                            "Berhasil dengan Catatan",
+                                            "Gagal & Rollback dijalankan"
+                                        ]
+                                    },
+                                    "catatan": {
+                                        "type": "string"
+                                    },
+                                    "catatan_rollback": {
+                                        "type": "string"
+                                    },
+                                    "rekomendasi": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "PIR tersimpan dan RFC ditutup"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    },
+                    "403": {
+                        "description": "Tidak berwenang"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/dinas": {
+            "get": {
+                "tags": [
+                    "Dinas"
+                ],
+                "summary": "Get list of dinas",
+                "description": "List dinas",
+                "operationId": "6521fced38bf8e4440745d0cc0401989",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of items per page (default 10, max 100)",
+                        "schema": {
+                            "type": "integer",
+                            "default": 10,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil daftar dinas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/dinas/{id}": {
+            "get": {
+                "tags": [
+                    "Dinas"
+                ],
+                "summary": "Get dinas by id",
+                "description": "Get dinas by id",
+                "operationId": "c79bc6f4d27174cb878a680450d8423a",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil data dinas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Tidak ditemukan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/roles": {
+            "get": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "Get list of roles",
+                "description": "List roles",
+                "operationId": "6cd48af64dafcf1c85923dba47e841a4",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of items per page (default 10, max 100)",
+                        "schema": {
+                            "type": "integer",
+                            "default": 10,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil daftar roles",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/roles/{id}": {
+            "get": {
+                "tags": [
+                    "Roles"
+                ],
+                "summary": "Get role by id",
+                "description": "Get role by id",
+                "operationId": "d932a477623c1c931444dcc799f1eb0a",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil data role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Tidak ditemukan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/users/{user}/status": {
+            "patch": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Toggle or set user's active status",
+                "description": "Update user's active/inactive status (diskominfo only)",
+                "operationId": "7926d44c23785fe9972373c56df564d5",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "active": {
+                                        "description": "Set true to activate, false to deactivate",
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "status": {
+                                        "description": "Alternative status string (Active/Inactive/aktif/nonaktif)",
+                                        "type": "string",
+                                        "example": "Active"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Status updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/users": {
+            "get": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Get list of users",
+                "description": "List users",
+                "operationId": "d7a57f4d7de18fb0f92501172472c9b6",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by name, email, username or role name",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of items per page (default 10, max 100)",
+                        "schema": {
+                            "type": "integer",
+                            "default": 10,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil daftar pengguna",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Create user",
+                "description": "Store a newly created user (diskominfo only)",
+                "operationId": "9fea6f2adcb69614c521a7733358382d",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "username",
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "role_id"
+                                ],
+                                "properties": {
+                                    "username": {
+                                        "type": "string",
+                                        "example": "testing3"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Testing User"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user3@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "password"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "example": "password"
+                                    },
+                                    "role_id": {
+                                        "description": "Use role id (e.g. 1=diskominfo, 2=auditor)",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "dinas_id": {
+                                        "description": "Required if role is not diskominfo/auditor",
+                                        "type": "integer",
+                                        "example": null
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Pengguna berhasil dibuat",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi gagal",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/users/{id}": {
+            "get": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Get user by id",
+                "description": "Display the specified user",
+                "operationId": "40a5104e23b52137e78c3d3ac48b88a8",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil mengambil data pengguna",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Tidak ditemukan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Delete user",
+                "description": "Remove the specified user (diskominfo only)",
+                "operationId": "ce06860a51ab016ef66e753544fe4563",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pengguna berhasil dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Partially update user (PATCH)",
+                "description": "Partial update: kirim hanya atribut yang ingin diubah. Contoh command ada di deskripsi.",
+                "operationId": "fd767c0e50cc1d1871d858f0c038639c",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "username": {
+                                        "type": "string",
+                                        "example": "testing3"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Testing User"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user3@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "password"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "example": "password"
+                                    },
+                                    "role_id": {
+                                        "type": "integer",
+                                        "example": 3
+                                    },
+                                    "dinas_id": {
+                                        "type": "integer",
+                                        "example": 5
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Pengguna berhasil diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi gagal",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "LoginRequest": {
+                "properties": {
+                    "emailOrUsername": {
+                        "description": "Minimal OpenAPI annotations to satisfy l5-swagger generator.\nThis file provides a top-level Info, component schemas and one PathItem so generation succeeds.",
+                        "type": "string"
+                    },
+                    "password": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "AuthUser": {
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "username": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "SuccessResponse": {
+                "properties": {
+                    "message": {
+                        "description": "Deskripsi hasil operasi (Bahasa Indonesia)",
+                        "type": "string",
+                        "example": "Berhasil"
+                    },
+                    "data": {
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "ErrorResponse": {
+                "properties": {
+                    "message": {
+                        "description": "Deskripsi error (Bahasa Indonesia)",
+                        "type": "string",
+                        "example": "Terjadi kesalahan"
+                    },
+                    "errors": {
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "PaginatedUsers": {
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AuthUser"
+                        }
+                    },
+                    "current_page": {
+                        "type": "integer"
+                    },
+                    "last_page": {
+                        "type": "integer"
+                    },
+                    "per_page": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "AuthResponse": {
+                "properties": {
+                    "data": {
+                        "properties": {
+                            "user": {
+                                "$ref": "#/components/schemas/AuthUser"
+                            },
+                            "access_token": {
+                                "type": "string"
+                            },
+                            "token_type": {
+                                "type": "string"
+                            },
+                            "expires_in": {
+                                "type": "integer"
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "JWT Authorization header using the Bearer scheme. Example: 'Authorization: Bearer {token}'",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "ChangeManagements",
+            "description": "Operations about RFC (Change Management)"
+        },
+        {
+            "name": "Dinas",
+            "description": "Operations about dinas"
+        },
+        {
+            "name": "Roles",
+            "description": "Operations about roles"
+        },
+        {
+            "name": "Users",
+            "description": "Operations about users"
+        },
+        {
+            "name": "Auth",
+            "description": "Authentication operations (login, logout, refresh)"
+        }
+    ]
+}

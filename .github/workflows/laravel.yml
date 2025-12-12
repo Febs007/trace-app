@@ -1,0 +1,51 @@
+name: 🚀 Laravel Deploy via Git Pull (cPanel)
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.2'
+        extensions: mbstring, bcmath, intl, pdo_mysql, curl, zip
+
+    - name: Deploy to cPanel via SSH (Git Pull)
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USER }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        passphrase: ${{ secrets.SSH_PASSPHRASE }}
+        port: ${{ secrets.SSH_PORT }}
+        script: |
+          set -e
+          cd /home/traa5792/public_html/ || { echo "❌ Folder tidak ditemukan"; exit 1; }
+          
+          echo "📦 Pulling latest code..."
+          git pull origin main || { echo "❌ Gagal git pull"; exit 1; }
+
+          # PENTING: Gunakan path PHP absolut di cPanel
+          PHP_PATH="/usr/local/bin/php" 
+          
+          echo "🔧 Installing dependencies..."
+          ~/bin/composer install --no-dev --optimize-autoloader --no-scripts
+        
+          echo "🚀 Running migrations..."
+          # $PHP_PATH artisan migrate --force || { echo "❌ Migrasi gagal"; exit 1; }
+          $PHP_PATH artisan migrate:fresh --seed || { echo "❌ Migrasi gagal"; exit 1; }
+        
+          echo "🧹 Clearing cache..."
+          $PHP_PATH artisan optimize:clear
+          $PHP_PATH artisan config:cache
+          $PHP_PATH artisan route:cache
+        
+          echo "✅ Deployment success!"
